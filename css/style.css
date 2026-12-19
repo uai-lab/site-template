@@ -754,4 +754,5 @@ a.trainee:hover { color: var(--red); }
 /* Profile logos outside the footer: cut-outs match the page background. */
 .facts .ft-icon { --panel: var(--paper); }
 /* A filtered row with no matches: let the message use the full width. */
+.home-grid > .empty { grid-column: 1 / -1; }
 .swipe-row > .empty { grid-column: 1 / -1; width: max-content; max-width: 90vw; }

@@ -168,10 +168,18 @@ window.SiteTemplate = function (D, cfg) {
   const rowButtons = (what) => `<div class="row-btns" hidden><button type="button" class="row-btn" data-dir="-1"><span aria-hidden="true">←</span><span class="visually-hidden">Scroll ${what} back</span></button><button type="button" class="row-btn" data-dir="1"><span aria-hidden="true">→</span><span class="visually-hidden">Scroll ${what} forward</span></button></div>`;
   /* A sideways-scrolling strip of photos, with the same arrow buttons as the project rows. */
   const photoRow = (id, title, photos) => `<div class="type-group photo-group" id="${esc(id)}"><div class="type-top"><h2 class="small type-head" id="${esc(id)}-h">${esc(title)}</h2>${rowButtons("photos")}</div><ul class="photo-strip" aria-labelledby="${esc(id)}-h">${photos.map((f) => `<li><button type="button" class="photo-open" data-credit="${esc(f.credit || "")}"><img src="${esc(f.src)}" alt="${esc(plain(f.alt || ""))}" loading="lazy"><span class="visually-hidden"> (enlarge)</span></button></li>`).join("")}</ul></div>`;
+  /* Card rows can scroll sideways or show every card at once. A site picks for one row with { scroll: true }
+     or { scroll: false }, or for all its card rows with scrollRows: false in SiteTemplate(...). Default: scroll. */
+  const scrolls = (opts) => (opts && opts.scroll != null ? opts.scroll : cfg.scrollRows !== false);
   /* One group of project cards as a row that scrolls sideways, with arrow buttons for mouse users. */
-  const typeRow = (g, ps, id) => `<div class="type-group" id="${esc(id)}"><div class="type-top"><h3 class="type-head" id="${esc(id)}-h">${esc(g.title)} <span class="type-count">(${ps.length})</span></h3>${rowButtons(esc(g.title))}</div>${g.description ? `<p class="res-note">${rich(g.description)}</p>` : ""}<ul class="project-grid swipe-row" aria-labelledby="${esc(id)}-h">${ps.map((p) => projectCard(p, true)).join("")}</ul></div>`;
-  /* A row of cards under a heading that is already on the page. cards: the finished <li> elements. */
-  const cardRow = (label, cards, id) => `<div class="type-group news-row"><div class="type-top"><span></span>${rowButtons(esc(label.toLowerCase()))}</div><ul class="swipe-row"${id ? ` id="${esc(id)}"` : ""} aria-label="${esc(label)}">${cards.join("")}</ul></div>`;
+  const typeRow = (g, ps, id, opts) => `<div class="type-group" id="${esc(id)}"><div class="type-top"><h3 class="type-head" id="${esc(id)}-h">${esc(g.title)} <span class="type-count">(${ps.length})</span></h3>${scrolls(opts) ? rowButtons(esc(g.title)) : ""}</div>${g.description ? `<p class="res-note">${rich(g.description)}</p>` : ""}<ul class="${scrolls(opts) ? "project-grid swipe-row" : "grid g4 home-grid"}" aria-labelledby="${esc(id)}-h">${ps.map((p) => projectCard(p, true)).join("")}</ul></div>`;
+  /* Cards under a heading that is already on the page. cards: the finished <li> elements.
+     Options: id (an id for the list) and scroll (see "scrolls" above). */
+  const cardRow = (label, cards, opts = {}) => {
+    const id = opts.id ? ` id="${esc(opts.id)}"` : "";
+    if (!scrolls(opts)) return `<ul class="grid g4 home-grid"${id} aria-label="${esc(label)}">${cards.join("")}</ul>`;
+    return `<div class="type-group news-row"><div class="type-top"><span></span>${rowButtons(esc(label.toLowerCase()))}</div><ul class="swipe-row"${id} aria-label="${esc(label)}">${cards.join("")}</ul></div>`;
+  };
   /* A row of large figures (a tally). Five figures share one row on wide screens. */
   const figs = (F) => F.length ? `<ul class="figures${F.length === 5 ? " figures-5" : ""}">${F.map((f) => `<li><strong>${esc(f.value)}</strong><span>${rich(f.label)}</span></li>`).join("")}</ul>` : "";
 

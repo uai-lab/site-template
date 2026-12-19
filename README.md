@@ -18,6 +18,19 @@ Both sites load these files directly, so **a change pushed here appears on both 
 | Which sections are on a page, their order, and the menu | `assets/js/pages.js` in that site’s repository |
 | A design choice for one site only (text font, logo) | `assets/css/theme.css` in that site’s repository |
 
+## Scrolling rows or all cards at once
+
+Rows of cards scroll sideways by default. In a site’s `assets/js/pages.js`, choose for one row:
+
+```js
+cardRow("Projects", cards, { scroll: false })  // show every card at once
+cardRow("Projects", cards, { scroll: true })   // scroll sideways
+```
+
+To show every card at once in all of a site’s card rows, add `scrollRows: false` to its `SiteTemplate(...)` settings.
+
+## Shared photos
+
 Cross-listed projects use the same photos, but each repository keeps its own copy. To change one, change it in both.
 
 ## Preview before you push
